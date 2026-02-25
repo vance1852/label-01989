@@ -503,13 +503,14 @@ fi
 echo ">> 8.3 APIJSON get 查询文章列表"
 RESP=$(curl -s -w "\n%{http_code}" -X POST "http://localhost:8080/apijson/get" \
   -H "Content-Type: application/json" \
-  -d '{"[]":{"blog_article":{"status":1,"@column":"id,title,summary","@order":"created_at-"},"count":5}}')
+  -d '{"[]":{"Blog_article":{"status":1,"@column":"id,title,summary","@order":"created_at-"},"count":5}}')
 HTTP_CODE=$(echo "$RESP" | tail -1)
 BODY=$(echo "$RESP" | sed '$d')
 TOTAL=$((TOTAL + 1))
-if [ "$HTTP_CODE" == "200" ]; then
+APIJSON_OK=$(echo "$BODY" | grep -o '"ok":true' | head -1)
+if [ "$HTTP_CODE" == "200" ] && [ -n "$APIJSON_OK" ]; then
     PASS=$((PASS + 1))
-    echo -e "${GREEN}✓ PASS${NC} [APIJSON get 文章列表] HTTP=$HTTP_CODE"
+    echo -e "${GREEN}✓ PASS${NC} [APIJSON get 文章列表] HTTP=$HTTP_CODE ok=true"
 else
     FAIL=$((FAIL + 1))
     echo -e "${RED}✗ FAIL${NC} [APIJSON get 文章列表] HTTP=$HTTP_CODE"
@@ -529,6 +530,113 @@ if [ "$HTTP_CODE" == "200" ]; then
 else
     FAIL=$((FAIL + 1))
     echo -e "${RED}✗ FAIL${NC} [APIJSON head 文章计数] HTTP=$HTTP_CODE"
+    echo "  Response: $(echo $BODY | head -c 300)"
+fi
+
+echo ">> 8.5 APIJSON get 文章列表+关联作者（前端实际调用模式）"
+RESP=$(curl -s -w "\n%{http_code}" -X POST "http://localhost:8080/apijson/get" \
+  -H "Content-Type: application/json" \
+  -d '{"[]":{"count":5,"page":0,"Blog_article":{"status":1,"@column":"id,author_id,category_id,title,summary,cover_image,status,view_count,created_at","@order":"created_at-"},"Sys_user":{"id@":"/Blog_article/author_id","@column":"id,nickname,avatar"}}}')
+HTTP_CODE=$(echo "$RESP" | tail -1)
+BODY=$(echo "$RESP" | sed '$d')
+TOTAL=$((TOTAL + 1))
+APIJSON_OK=$(echo "$BODY" | grep -o '"ok":true' | head -1)
+HAS_TITLE=$(echo "$BODY" | grep -o '"title"' | head -1)
+if [ "$HTTP_CODE" == "200" ] && [ -n "$APIJSON_OK" ] && [ -n "$HAS_TITLE" ]; then
+    PASS=$((PASS + 1))
+    echo -e "${GREEN}✓ PASS${NC} [APIJSON 文章+作者关联查询] HTTP=$HTTP_CODE ok=true"
+else
+    FAIL=$((FAIL + 1))
+    echo -e "${RED}✗ FAIL${NC} [APIJSON 文章+作者关联查询] HTTP=$HTTP_CODE"
+    echo "  Response: $(echo $BODY | head -c 400)"
+fi
+
+echo ">> 8.6 APIJSON get 分类列表（前端实际调用模式）"
+RESP=$(curl -s -w "\n%{http_code}" -X POST "http://localhost:8080/apijson/get" \
+  -H "Content-Type: application/json" \
+  -d '{"[]":{"Blog_category":{"@column":"id,name,description,sort_order,created_at","@order":"sort_order+"},"count":100}}')
+HTTP_CODE=$(echo "$RESP" | tail -1)
+BODY=$(echo "$RESP" | sed '$d')
+TOTAL=$((TOTAL + 1))
+APIJSON_OK=$(echo "$BODY" | grep -o '"ok":true' | head -1)
+HAS_NAME=$(echo "$BODY" | grep -o '"name"' | head -1)
+if [ "$HTTP_CODE" == "200" ] && [ -n "$APIJSON_OK" ] && [ -n "$HAS_NAME" ]; then
+    PASS=$((PASS + 1))
+    echo -e "${GREEN}✓ PASS${NC} [APIJSON 分类列表] HTTP=$HTTP_CODE ok=true"
+else
+    FAIL=$((FAIL + 1))
+    echo -e "${RED}✗ FAIL${NC} [APIJSON 分类列表] HTTP=$HTTP_CODE"
+    echo "  Response: $(echo $BODY | head -c 400)"
+fi
+
+echo ">> 8.7 APIJSON get 标签列表（前端实际调用模式）"
+RESP=$(curl -s -w "\n%{http_code}" -X POST "http://localhost:8080/apijson/get" \
+  -H "Content-Type: application/json" \
+  -d '{"[]":{"Blog_tag":{"@column":"id,name","@order":"id+"},"count":100}}')
+HTTP_CODE=$(echo "$RESP" | tail -1)
+BODY=$(echo "$RESP" | sed '$d')
+TOTAL=$((TOTAL + 1))
+APIJSON_OK=$(echo "$BODY" | grep -o '"ok":true' | head -1)
+HAS_NAME=$(echo "$BODY" | grep -o '"name"' | head -1)
+if [ "$HTTP_CODE" == "200" ] && [ -n "$APIJSON_OK" ] && [ -n "$HAS_NAME" ]; then
+    PASS=$((PASS + 1))
+    echo -e "${GREEN}✓ PASS${NC} [APIJSON 标签列表] HTTP=$HTTP_CODE ok=true"
+else
+    FAIL=$((FAIL + 1))
+    echo -e "${RED}✗ FAIL${NC} [APIJSON 标签列表] HTTP=$HTTP_CODE"
+    echo "  Response: $(echo $BODY | head -c 400)"
+fi
+
+echo ">> 8.8 APIJSON get 评论+用户关联查询（前端实际调用模式）"
+RESP=$(curl -s -w "\n%{http_code}" -X POST "http://localhost:8080/apijson/get" \
+  -H "Content-Type: application/json" \
+  -d '{"[]":{"count":10,"page":0,"Blog_comment":{"status":1,"@column":"id,article_id,user_id,content,created_at","@order":"created_at-"},"Sys_user":{"id@":"/Blog_comment/user_id","@column":"id,nickname,avatar"}}}')
+HTTP_CODE=$(echo "$RESP" | tail -1)
+BODY=$(echo "$RESP" | sed '$d')
+TOTAL=$((TOTAL + 1))
+APIJSON_OK=$(echo "$BODY" | grep -o '"ok":true' | head -1)
+HAS_CONTENT=$(echo "$BODY" | grep -o '"content"' | head -1)
+if [ "$HTTP_CODE" == "200" ] && [ -n "$APIJSON_OK" ] && [ -n "$HAS_CONTENT" ]; then
+    PASS=$((PASS + 1))
+    echo -e "${GREEN}✓ PASS${NC} [APIJSON 评论+用户关联查询] HTTP=$HTTP_CODE ok=true"
+else
+    FAIL=$((FAIL + 1))
+    echo -e "${RED}✗ FAIL${NC} [APIJSON 评论+用户关联查询] HTTP=$HTTP_CODE"
+    echo "  Response: $(echo $BODY | head -c 400)"
+fi
+
+echo ">> 8.9 APIJSON get 文章详情+作者（前端实际调用模式 - 数组查询count=1）"
+RESP=$(curl -s -w "\n%{http_code}" -X POST "http://localhost:8080/apijson/get" \
+  -H "Content-Type: application/json" \
+  -d '{"[]":{"count":1,"Blog_article":{"id":1},"Sys_user":{"id@":"/Blog_article/author_id","@column":"id,nickname,avatar"}}}')
+HTTP_CODE=$(echo "$RESP" | tail -1)
+BODY=$(echo "$RESP" | sed '$d')
+TOTAL=$((TOTAL + 1))
+APIJSON_OK=$(echo "$BODY" | grep -o '"ok":true' | head -1)
+HAS_TITLE=$(echo "$BODY" | grep -o '"title"' | head -1)
+HAS_AUTHOR=$(echo "$BODY" | grep -o '"nickname"' | head -1)
+if [ "$HTTP_CODE" == "200" ] && [ -n "$APIJSON_OK" ] && [ -n "$HAS_TITLE" ] && [ -n "$HAS_AUTHOR" ]; then
+    PASS=$((PASS + 1))
+    echo -e "${GREEN}✓ PASS${NC} [APIJSON 文章详情+作者] HTTP=$HTTP_CODE ok=true"
+else
+    FAIL=$((FAIL + 1))
+    echo -e "${RED}✗ FAIL${NC} [APIJSON 文章详情+作者] HTTP=$HTTP_CODE"
+    echo "  Response: $(echo $BODY | head -c 400)"
+fi
+
+echo ">> 8.10 APIJSON head 评论计数"
+RESP=$(curl -s -w "\n%{http_code}" -X POST "http://localhost:8080/apijson/head" \
+  -H "Content-Type: application/json" \
+  -d '{"blog_comment":{"status":1}}')
+HTTP_CODE=$(echo "$RESP" | tail -1)
+BODY=$(echo "$RESP" | sed '$d')
+TOTAL=$((TOTAL + 1))
+if [ "$HTTP_CODE" == "200" ]; then
+    PASS=$((PASS + 1))
+    echo -e "${GREEN}✓ PASS${NC} [APIJSON 评论计数] HTTP=$HTTP_CODE"
+else
+    FAIL=$((FAIL + 1))
+    echo -e "${RED}✗ FAIL${NC} [APIJSON 评论计数] HTTP=$HTTP_CODE"
     echo "  Response: $(echo $BODY | head -c 300)"
 fi
 

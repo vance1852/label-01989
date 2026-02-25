@@ -52,17 +52,29 @@ npm run dev
 
 ## APIJSON 通用接口
 
-基于腾讯 APIJSON 框架（`apijson-framework 7.1.0`）提供零代码万能 API：
+基于腾讯 APIJSON 框架（`apijson-framework 7.1.0`）作为核心数据访问层，前端直接调用 APIJSON 接口进行数据查询：
 
-| 接口 | 说明 | 示例 |
+| 接口 | 说明 | 前端调用场景 |
 |------|------|------|
-| POST /apijson/get | 通用查询 | `{"sys_user":{"id":1}}` |
-| POST /apijson/head | 通用计数 | `{"blog_article":{"status":1}}` |
-| POST /apijson/gets | 安全查询（需登录） | - |
-| POST /apijson/heads | 安全计数（需登录） | - |
-| POST /apijson/post | 新增数据 | - |
-| POST /apijson/put | 修改数据 | - |
-| POST /apijson/delete | 删除数据 | - |
+| POST /apijson/get | 通用查询 | 文章列表、详情、分类、标签、评论（含关联查询） |
+| POST /apijson/head | 通用计数 | 文章总数、评论总数（分页） |
+| POST /apijson/put | 修改数据 | 文章阅读数递增 |
+
+APIJSON `[]` 数组查询使用 PascalCase 表名（如 `Blog_article`、`Sys_user`），通过 `TABLE_KEY_MAP` 映射到实际 snake_case SQL 表名。
+
+查询示例：
+```json
+// 文章列表 + 关联作者
+{"[]":{"count":10,"page":0,"Blog_article":{"status":1,"@order":"created_at-"},"Sys_user":{"id@":"/Blog_article/author_id","@column":"id,nickname,avatar"}}}
+
+// 文章详情（count=1）
+{"[]":{"count":1,"Blog_article":{"id":1},"Sys_user":{"id@":"/Blog_article/author_id","@column":"id,nickname,avatar"}}}
+
+// 文章计数
+{"blog_article":{"status":1}}
+```
+
+写操作（文章创建/更新/删除、评论、分类/标签管理）通过 REST `/api/*` 接口处理（需要事务、权限校验等业务逻辑）。
 
 ## 题目内容
 
