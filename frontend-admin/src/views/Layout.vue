@@ -78,6 +78,12 @@ const handleLogout = () => {
 
 <style lang="scss" scoped>
 .admin-layout { min-height: 100vh; }
+:deep(.ant-layout-sider) {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
 .logo {
   height: 64px;
   display: flex;

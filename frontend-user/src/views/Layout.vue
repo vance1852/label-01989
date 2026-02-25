@@ -34,17 +34,7 @@
     </main>
     <footer class="blog-footer">
       <div class="container footer-inner">
-        <div class="footer-brand">
-          <span class="footer-logo">&#9672; TechBlog</span>
-          <p>探索技术，分享知识</p>
-        </div>
-        <div class="footer-links">
-          <router-link to="/">首页</router-link>
-          <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
-        </div>
-        <div class="footer-copy">
-          &copy; 2024 TechBlog. Built with Vue 3 + Spring Boot + APIJSON
-        </div>
+        &copy; 2024 TechBlog &middot; Built with Vue 3 + Spring Boot + APIJSON
       </div>
     </footer>
   </div>
@@ -166,55 +156,19 @@ const handleLogout = () => {
 }
 
 .blog-main {
-  flex: 1;
+  flex: 1 0 auto;
   padding: 32px 0;
+  min-height: calc(100vh - 63px - 48px);
 }
 
 .blog-footer {
   background: #1e293b;
-  color: #94a3b8;
-  padding: 40px 0 24px;
+  color: #64748b;
+  padding: 16px 0;
 }
 
 .footer-inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-}
-
-.footer-brand {
   text-align: center;
-  .footer-logo {
-    font-size: 18px;
-    font-weight: 700;
-    color: #f1f5f9;
-    letter-spacing: -0.3px;
-  }
-  p {
-    margin-top: 4px;
-    font-size: 13px;
-    color: #64748b;
-  }
-}
-
-.footer-links {
-  display: flex;
-  gap: 24px;
-  a {
-    color: #94a3b8;
-    font-size: 13px;
-    transition: color 0.2s;
-    &:hover { color: #e2e8f0; }
-  }
-}
-
-.footer-copy {
-  font-size: 12px;
-  color: #475569;
-  padding-top: 16px;
-  border-top: 1px solid #334155;
-  width: 100%;
-  text-align: center;
+  font-size: 13px;
 }
 </style>
