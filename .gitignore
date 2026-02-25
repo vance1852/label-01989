@@ -1,0 +1,25 @@
+# Java / Maven
+backend/target/
+*.class
+*.jar
+*.war
+*.log
+.idea/
+*.iml
+
+# Node / Frontend
+frontend-user/node_modules/
+frontend-user/dist/
+frontend-admin/node_modules/
+frontend-admin/dist/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.pid
+
+# Env
+.env
+.env.local

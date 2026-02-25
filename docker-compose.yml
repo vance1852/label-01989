@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "18675306"
+      POSTGRES_DB: tech_blog
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: tech_blog
+      DB_USER: postgres
+      DB_PASS: "18675306"
+      JWT_SECRET: techblog2024secretkey0123456789abcdef0123456789
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend-user:
+    build: ./frontend-user
+    ports:
+      - "8081:80"
+    depends_on:
+      - backend
+
+  frontend-admin:
+    build: ./frontend-admin
+    ports:
+      - "8082:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
