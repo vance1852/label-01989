@@ -2,7 +2,9 @@ package com.techblog.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.techblog.config.BizException;
+import com.techblog.entity.BlogArticle;
 import com.techblog.entity.BlogCategory;
+import com.techblog.mapper.BlogArticleMapper;
 import com.techblog.mapper.BlogCategoryMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -16,6 +18,7 @@ import java.util.List;
 public class CategoryService {
 
     private final BlogCategoryMapper categoryMapper;
+    private final BlogArticleMapper articleMapper;
 
     public List<BlogCategory> list() {
         return categoryMapper.selectList(
@@ -43,6 +46,11 @@ public class CategoryService {
     }
 
     public void delete(Long id) {
+        Long articleCount = articleMapper.selectCount(
+                new LambdaQueryWrapper<BlogArticle>().eq(BlogArticle::getCategoryId, id));
+        if (articleCount > 0) {
+            throw new BizException("该分类下还有 " + articleCount + " 篇文章，请先移除或更换分类后再删除");
+        }
         categoryMapper.deleteById(id);
         log.info("Category deleted: {}", id);
     }

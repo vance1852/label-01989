@@ -429,28 +429,42 @@ echo ""
 # =============================================
 echo -e "${YELLOW}--- 7. 删除操作 ---${NC}"
 
-echo ">> 7.1 删除标签"
+echo ">> 7.1 删除有文章的分类 (应400)"
+RESP=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE_URL/category/1" \
+  -H "Authorization: Bearer $ADMIN_TOKEN")
+HTTP_CODE=$(echo "$RESP" | tail -1)
+BODY=$(echo "$RESP" | sed '$d')
+assert_json_code "删除有文章的分类" "400" "$BODY" "$HTTP_CODE"
+
+echo ">> 7.2 删除有文章的标签 (应400)"
+RESP=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE_URL/tag/1" \
+  -H "Authorization: Bearer $ADMIN_TOKEN")
+HTTP_CODE=$(echo "$RESP" | tail -1)
+BODY=$(echo "$RESP" | sed '$d')
+assert_json_code "删除有文章的标签" "400" "$BODY" "$HTTP_CODE"
+
+echo ">> 7.3 删除无关联标签"
 RESP=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE_URL/tag/$NEW_TAG_ID" \
   -H "Authorization: Bearer $ADMIN_TOKEN")
 HTTP_CODE=$(echo "$RESP" | tail -1)
 BODY=$(echo "$RESP" | sed '$d')
-assert_json_code "删除标签" "200" "$BODY" "$HTTP_CODE"
+assert_json_code "删除无关联标签" "200" "$BODY" "$HTTP_CODE"
 
-echo ">> 7.2 删除草稿文章"
+echo ">> 7.4 删除草稿文章"
 RESP=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE_URL/article/$DRAFT_ID" \
   -H "Authorization: Bearer $ADMIN_TOKEN")
 HTTP_CODE=$(echo "$RESP" | tail -1)
 BODY=$(echo "$RESP" | sed '$d')
 assert_json_code "删除草稿文章" "200" "$BODY" "$HTTP_CODE"
 
-echo ">> 7.3 删除分类"
+echo ">> 7.5 删除无关联分类"
 RESP=$(curl -s -w "\n%{http_code}" -X DELETE "$BASE_URL/category/$NEW_CAT_ID" \
   -H "Authorization: Bearer $ADMIN_TOKEN")
 HTTP_CODE=$(echo "$RESP" | tail -1)
 BODY=$(echo "$RESP" | sed '$d')
-assert_json_code "删除分类" "200" "$BODY" "$HTTP_CODE"
+assert_json_code "删除无关联分类" "200" "$BODY" "$HTTP_CODE"
 
-echo ">> 7.4 获取不存在的文章"
+echo ">> 7.6 获取不存在的文章"
 RESP=$(curl -s -w "\n%{http_code}" -X GET "$BASE_URL/article/99999")
 HTTP_CODE=$(echo "$RESP" | tail -1)
 BODY=$(echo "$RESP" | sed '$d')
@@ -487,16 +501,17 @@ fi
 echo ">> 8.2 APIJSON head 计数"
 RESP=$(curl -s -w "\n%{http_code}" -X POST "http://localhost:8080/apijson/head" \
   -H "Content-Type: application/json" \
-  -d '{"sys_user":{}}')
+  -d '{"Blog_article":{}}')
 HTTP_CODE=$(echo "$RESP" | tail -1)
 BODY=$(echo "$RESP" | sed '$d')
 TOTAL=$((TOTAL + 1))
-if [ "$HTTP_CODE" == "200" ]; then
+APIJSON_COUNT=$(echo "$BODY" | grep -o '"count":[0-9]*' | head -1 | grep -o '[0-9]*')
+if [ "$HTTP_CODE" == "200" ] && [ -n "$APIJSON_COUNT" ] && [ "$APIJSON_COUNT" -gt 0 ]; then
     PASS=$((PASS + 1))
-    echo -e "${GREEN}✓ PASS${NC} [APIJSON head 计数] HTTP=$HTTP_CODE"
+    echo -e "${GREEN}✓ PASS${NC} [APIJSON head 计数] HTTP=$HTTP_CODE count=$APIJSON_COUNT"
 else
     FAIL=$((FAIL + 1))
-    echo -e "${RED}✗ FAIL${NC} [APIJSON head 计数] HTTP=$HTTP_CODE"
+    echo -e "${RED}✗ FAIL${NC} [APIJSON head 计数] HTTP=$HTTP_CODE count=$APIJSON_COUNT"
     echo "  Response: $(echo $BODY | head -c 300)"
 fi
 
@@ -520,16 +535,17 @@ fi
 echo ">> 8.4 APIJSON head 文章计数(按状态)"
 RESP=$(curl -s -w "\n%{http_code}" -X POST "http://localhost:8080/apijson/head" \
   -H "Content-Type: application/json" \
-  -d '{"blog_article":{"status":1}}')
+  -d '{"Blog_article":{"status":1}}')
 HTTP_CODE=$(echo "$RESP" | tail -1)
 BODY=$(echo "$RESP" | sed '$d')
 TOTAL=$((TOTAL + 1))
-if [ "$HTTP_CODE" == "200" ]; then
+APIJSON_COUNT=$(echo "$BODY" | grep -o '"count":[0-9]*' | head -1 | grep -o '[0-9]*')
+if [ "$HTTP_CODE" == "200" ] && [ -n "$APIJSON_COUNT" ] && [ "$APIJSON_COUNT" -gt 0 ]; then
     PASS=$((PASS + 1))
-    echo -e "${GREEN}✓ PASS${NC} [APIJSON head 文章计数] HTTP=$HTTP_CODE"
+    echo -e "${GREEN}✓ PASS${NC} [APIJSON head 文章计数] HTTP=$HTTP_CODE count=$APIJSON_COUNT"
 else
     FAIL=$((FAIL + 1))
-    echo -e "${RED}✗ FAIL${NC} [APIJSON head 文章计数] HTTP=$HTTP_CODE"
+    echo -e "${RED}✗ FAIL${NC} [APIJSON head 文章计数] HTTP=$HTTP_CODE count=$APIJSON_COUNT"
     echo "  Response: $(echo $BODY | head -c 300)"
 fi
 
@@ -627,16 +643,17 @@ fi
 echo ">> 8.10 APIJSON head 评论计数"
 RESP=$(curl -s -w "\n%{http_code}" -X POST "http://localhost:8080/apijson/head" \
   -H "Content-Type: application/json" \
-  -d '{"blog_comment":{"status":1}}')
+  -d '{"Blog_comment":{"status":1}}')
 HTTP_CODE=$(echo "$RESP" | tail -1)
 BODY=$(echo "$RESP" | sed '$d')
 TOTAL=$((TOTAL + 1))
-if [ "$HTTP_CODE" == "200" ]; then
+APIJSON_COUNT=$(echo "$BODY" | grep -o '"count":[0-9]*' | head -1 | grep -o '[0-9]*')
+if [ "$HTTP_CODE" == "200" ] && [ -n "$APIJSON_COUNT" ] && [ "$APIJSON_COUNT" -gt 0 ]; then
     PASS=$((PASS + 1))
-    echo -e "${GREEN}✓ PASS${NC} [APIJSON 评论计数] HTTP=$HTTP_CODE"
+    echo -e "${GREEN}✓ PASS${NC} [APIJSON 评论计数] HTTP=$HTTP_CODE count=$APIJSON_COUNT"
 else
     FAIL=$((FAIL + 1))
-    echo -e "${RED}✗ FAIL${NC} [APIJSON 评论计数] HTTP=$HTTP_CODE"
+    echo -e "${RED}✗ FAIL${NC} [APIJSON 评论计数] HTTP=$HTTP_CODE count=$APIJSON_COUNT"
     echo "  Response: $(echo $BODY | head -c 300)"
 fi
 

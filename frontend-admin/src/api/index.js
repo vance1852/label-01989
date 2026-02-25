@@ -87,8 +87,8 @@ export const getArticles = async (params = {}) => {
 
   const headQuery = {}
   if (status !== undefined && status !== null) headQuery.status = status
-  const headRes = await apijsonHead({ 'blog_article': headQuery })
-  const total = headRes?.blog_article?.count || 0
+  const headRes = await apijsonHead({ 'Blog_article': headQuery })
+  const total = headRes?.Blog_article?.count || 0
 
   const records = (res['[]'] || []).map(item => {
     const a = item.Blog_article || {}
@@ -215,8 +215,8 @@ export const getComments = async (params = {}) => {
 
   const headQuery = { 'status': 1 }
   if (articleId) headQuery.article_id = Number(articleId)
-  const headRes = await apijsonHead({ 'blog_comment': headQuery })
-  const total = headRes?.blog_comment?.count || 0
+  const headRes = await apijsonHead({ 'Blog_comment': headQuery })
+  const total = headRes?.Blog_comment?.count || 0
 
   const records = (res['[]'] || []).map(item => {
     const c = item.Blog_comment || {}

@@ -6,9 +6,11 @@ import com.techblog.config.BizException;
 import com.techblog.dto.ArticleRequest;
 import com.techblog.entity.BlogArticle;
 import com.techblog.entity.BlogArticleTag;
+import com.techblog.entity.BlogComment;
 import com.techblog.entity.SysUser;
 import com.techblog.mapper.BlogArticleMapper;
 import com.techblog.mapper.BlogArticleTagMapper;
+import com.techblog.mapper.BlogCommentMapper;
 import com.techblog.mapper.SysUserMapper;
 import com.techblog.mapper.BlogCategoryMapper;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +28,7 @@ public class ArticleService {
 
     private final BlogArticleMapper articleMapper;
     private final BlogArticleTagMapper articleTagMapper;
+    private final BlogCommentMapper commentMapper;
     private final SysUserMapper userMapper;
     private final BlogCategoryMapper categoryMapper;
 
@@ -108,7 +111,9 @@ public class ArticleService {
         if (!article.getAuthorId().equals(userId) && !Integer.valueOf(1).equals(role)) {
             throw new BizException(403, "无权删除此文章");
         }
-        // delete tags first (foreign key constraint)
+        // delete comments first (foreign key constraint)
+        commentMapper.delete(new LambdaQueryWrapper<BlogComment>().eq(BlogComment::getArticleId, id));
+        // delete tags (foreign key constraint)
         articleTagMapper.delete(new LambdaQueryWrapper<BlogArticleTag>().eq(BlogArticleTag::getArticleId, id));
         articleMapper.deleteById(id);
         log.info("Article deleted: {}", id);

@@ -79,7 +79,11 @@ export const getArticles = async (params = {}) => {
   } else if (!authorId) {
     articleQuery.status = 1 // 默认只查已发布
   }
-  if (keyword) articleQuery['title$'] = '%' + keyword + '%'
+  if (keyword) {
+    articleQuery['title$'] = '%' + keyword + '%'
+    articleQuery['content$'] = '%' + keyword + '%'
+    articleQuery['@combine'] = 'title$,content$'
+  }
 
   // 使用 APIJSON 数组查询 + 关联查询作者信息（PascalCase 表名）
   const body = {
@@ -99,19 +103,23 @@ export const getArticles = async (params = {}) => {
 
   const res = await apijsonGet(body)
 
-  // 同时用 head 获取总数（head 使用 lowercase 表名）
-  const headBody = { 'blog_article': {} }
-  if (categoryId) headBody.blog_article.category_id = categoryId
-  if (authorId) headBody.blog_article.author_id = authorId
+  // 同时用 head 获取总数（head 也需要 PascalCase 表名）
+  const headBody = { 'Blog_article': {} }
+  if (categoryId) headBody.Blog_article.category_id = categoryId
+  if (authorId) headBody.Blog_article.author_id = authorId
   if (status !== undefined && status !== null) {
-    headBody.blog_article.status = status
+    headBody.Blog_article.status = status
   } else if (!authorId) {
-    headBody.blog_article.status = 1
+    headBody.Blog_article.status = 1
   }
-  if (keyword) headBody.blog_article['title$'] = '%' + keyword + '%'
+  if (keyword) {
+    headBody.Blog_article['title$'] = '%' + keyword + '%'
+    headBody.Blog_article['content$'] = '%' + keyword + '%'
+    headBody.Blog_article['@combine'] = 'title$,content$'
+  }
 
   const headRes = await apijsonHead(headBody)
-  const total = headRes?.blog_article?.count || 0
+  const total = headRes?.Blog_article?.count || 0
 
   // 转换 APIJSON 数组响应为前端期望的格式（响应中表名也是 PascalCase）
   const list = res['[]'] || []
@@ -269,8 +277,8 @@ export const getComments = async (params = {}) => {
   // 计数（head 使用 lowercase）
   const headQuery = { 'status': 1 }
   if (articleId) headQuery.article_id = Number(articleId)
-  const headRes = await apijsonHead({ 'blog_comment': headQuery })
-  const total = headRes?.blog_comment?.count || 0
+  const headRes = await apijsonHead({ 'Blog_comment': headQuery })
+  const total = headRes?.Blog_comment?.count || 0
 
   const records = (res['[]'] || []).map(item => {
     const c = item.Blog_comment || {}
