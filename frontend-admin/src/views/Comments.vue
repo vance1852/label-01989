@@ -21,13 +21,22 @@
             <span class="ellipsis-cell">{{ record.content }}</span>
           </a-tooltip>
         </template>
+        <template v-if="column.key === 'status'">
+          <a-tag :color="record.status === 1 ? 'green' : 'red'">
+            {{ record.status === 1 ? '正常' : '隐藏' }}
+          </a-tag>
+        </template>
         <template v-if="column.key === 'createdAt'">
           {{ formatTime(record.createdAt) }}
         </template>
         <template v-if="column.key === 'action'">
-          <a-popconfirm title="确认删除该评论？" @confirm="handleDelete(record.id)">
-            <a style="color: #ff4d4f;">删除</a>
-          </a-popconfirm>
+          <a-space>
+            <a v-if="record.status === 0" @click="handleUpdateStatus(record.id, 1)" style="color: #52c41a;">显示</a>
+            <a v-else @click="handleUpdateStatus(record.id, 0)" style="color: #faad14;">隐藏</a>
+            <a-popconfirm title="确认删除该评论？" @confirm="handleDelete(record.id)">
+              <a style="color: #ff4d4f;">删除</a>
+            </a-popconfirm>
+          </a-space>
         </template>
       </template>
     </a-table>
@@ -36,7 +45,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { getComments, deleteComment } from '../api'
+import { getComments, deleteComment, updateCommentStatus } from '../api'
 import { message } from 'ant-design-vue'
 import dayjs from 'dayjs'
 
@@ -51,8 +60,9 @@ const columns = [
   { title: '文章', key: 'articleInfo', width: 200, ellipsis: true },
   { title: '用户', dataIndex: 'nickname', width: 100 },
   { title: '内容', key: 'content', ellipsis: true },
+  { title: '状态', key: 'status', width: 80 },
   { title: '时间', key: 'createdAt', width: 170 },
-  { title: '操作', key: 'action', width: 80 }
+  { title: '操作', key: 'action', width: 130 }
 ]
 
 const formatTime = t => t ? dayjs(t).format('YYYY-MM-DD HH:mm:ss') : '-'
@@ -69,6 +79,12 @@ const fetchComments = async () => {
 }
 
 const onSearch = () => { page.value = 1; fetchComments() }
+
+const handleUpdateStatus = async (id, status) => {
+  await updateCommentStatus(id, status)
+  message.success(status === 1 ? '已显示' : '已隐藏')
+  fetchComments()
+}
 
 const handleDelete = async (id) => {
   await deleteComment(id)

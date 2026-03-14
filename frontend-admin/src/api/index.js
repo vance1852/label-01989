@@ -191,7 +191,7 @@ export const deleteTag = id => api.delete(`/tag/${id}`)
 
 export const getComments = async (params = {}) => {
   const { articleId, page = 1, size = 20 } = params
-  const commentQuery = { 'status': 1, '@order': 'created_at-' }
+  const commentQuery = { '@order': 'created_at-' }
   if (articleId) commentQuery.article_id = Number(articleId)
 
   const res = await apijsonGet({
@@ -200,7 +200,7 @@ export const getComments = async (params = {}) => {
       'page': page - 1,
       'Blog_comment': {
         ...commentQuery,
-        '@column': 'id,article_id,user_id,content,created_at'
+        '@column': 'id,article_id,user_id,content,status,created_at'
       },
       'Sys_user': {
         'id@': '/Blog_comment/user_id',
@@ -213,7 +213,7 @@ export const getComments = async (params = {}) => {
     }
   })
 
-  const headQuery = { 'status': 1 }
+  const headQuery = {}
   if (articleId) headQuery.article_id = Number(articleId)
   const headRes = await apijsonHead({ 'Blog_comment': headQuery })
   const total = headRes?.Blog_comment?.count || 0
@@ -224,7 +224,7 @@ export const getComments = async (params = {}) => {
     const a = item.Blog_article || {}
     return {
       id: c.id, articleId: c.article_id, userId: c.user_id,
-      content: c.content, createdAt: c.created_at,
+      content: c.content, status: c.status, createdAt: c.created_at,
       nickname: u.nickname, avatar: u.avatar,
       articleTitle: a.title
     }
@@ -234,5 +234,6 @@ export const getComments = async (params = {}) => {
 }
 
 export const deleteComment = id => api.delete(`/comment/${id}`)
+export const updateCommentStatus = (id, status) => api.put(`/comment/${id}/status`, { status })
 
 export default api

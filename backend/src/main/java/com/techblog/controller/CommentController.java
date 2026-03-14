@@ -20,8 +20,11 @@ public class CommentController {
     @GetMapping("/list")
     public R<?> list(@RequestParam(required = false) Long articleId,
                      @RequestParam(defaultValue = "1") int page,
-                     @RequestParam(defaultValue = "20") int size) {
-        return R.ok(commentService.list(articleId, page, size));
+                     @RequestParam(defaultValue = "20") int size,
+                     HttpServletRequest request) {
+        Integer role = (Integer) request.getAttribute("role");
+        boolean includeHidden = Integer.valueOf(1).equals(role);
+        return R.ok(commentService.list(articleId, page, size, includeHidden));
     }
 
     @OpLog("发表评论")
@@ -42,6 +45,16 @@ public class CommentController {
         Long userId = (Long) request.getAttribute("userId");
         Integer role = (Integer) request.getAttribute("role");
         commentService.delete(id, userId, role);
+        return R.ok();
+    }
+
+    @OpLog("审核评论")
+    @PutMapping("/{id}/status")
+    public R<?> updateStatus(@PathVariable Long id, @RequestBody Map<String, Integer> body,
+                             HttpServletRequest request) {
+        Integer role = (Integer) request.getAttribute("role");
+        if (!Integer.valueOf(1).equals(role)) throw new com.techblog.config.BizException(403, "仅管理员可操作");
+        commentService.updateStatus(id, body.get("status"), role);
         return R.ok();
     }
 }
