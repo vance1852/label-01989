@@ -17,6 +17,11 @@
           <div class="meta-sub">
             <span><CalendarOutlined /> {{ formatDate(article.createdAt) }}</span>
             <span><EyeOutlined /> {{ article.viewCount }} 阅读</span>
+            <span class="favorite-action" @click="toggleFavorite">
+              <StarFilled v-if="favored" style="color: #faad14" />
+              <StarOutlined v-else />
+              {{ favoriteCount }} 收藏
+            </span>
           </div>
         </div>
         <div class="article-owner-actions" v-if="isOwner">
@@ -89,10 +94,10 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getArticle, getComments, postComment, deleteArticle, deleteComment } from '../api'
+import { getArticle, getComments, postComment, deleteArticle, deleteComment, favoriteArticle, unfavoriteArticle } from '../api'
 import { useUserStore } from '../store/user'
 import { message } from 'ant-design-vue'
-import { CalendarOutlined, EyeOutlined, MessageOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons-vue'
+import { CalendarOutlined, EyeOutlined, MessageOutlined, EditOutlined, DeleteOutlined, StarOutlined, StarFilled } from '@ant-design/icons-vue'
 import dayjs from 'dayjs'
 import MarkdownIt from 'markdown-it'
 import hljs from 'highlight.js'
@@ -119,6 +124,8 @@ const comments = ref([])
 const commentTotal = ref(0)
 const commentText = ref('')
 const submitting = ref(false)
+const favoriteCount = ref(0)
+const favored = ref(false)
 
 const isOwner = computed(() => {
   return userStore.user && article.value && userStore.user.id === article.value.authorId
@@ -132,6 +139,8 @@ const renderedContent = computed(() => {
 const fetchArticle = async () => {
   const res = await getArticle(route.params.id)
   article.value = res.data
+  favoriteCount.value = res.data.favoriteCount || 0
+  favored.value = res.data.favored || false
 }
 
 const fetchComments = async () => {
@@ -152,6 +161,23 @@ const submitComment = async () => {
 }
 
 const formatDate = d => d ? dayjs(d).format('YYYY-MM-DD HH:mm') : ''
+
+const toggleFavorite = async () => {
+  if (!userStore.isLoggedIn) { message.warning('请先登录'); return }
+  try {
+    if (favored.value) {
+      await unfavoriteArticle(article.value.id)
+      favored.value = false
+      favoriteCount.value--
+      message.success('已取消收藏')
+    } else {
+      await favoriteArticle(article.value.id)
+      favored.value = true
+      favoriteCount.value++
+      message.success('收藏成功')
+    }
+  } catch {}
+}
 
 const handleDeleteArticle = async () => {
   await deleteArticle(article.value.id)
@@ -205,6 +231,7 @@ onMounted(() => { fetchArticle(); fetchComments() })
 .meta-sub {
   display: flex; gap: 16px; font-size: 12px; color: #94a3b8;
   span { display: inline-flex; align-items: center; gap: 4px; }
+  .favorite-action { cursor: pointer; transition: color 0.2s; &:hover { color: #faad14; } }
 }
 
 // ========================================

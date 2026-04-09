@@ -31,6 +31,7 @@ public class ArticleService {
     private final BlogCommentMapper commentMapper;
     private final SysUserMapper userMapper;
     private final BlogCategoryMapper categoryMapper;
+    private final FavoriteService favoriteService;
 
     public Map<String, Object> list(int page, int size, Long categoryId, String keyword, Integer status, Long authorId) {
         Page<BlogArticle> p = new Page<>(page, size);
@@ -46,7 +47,7 @@ public class ArticleService {
         articleMapper.selectPage(p, qw);
 
         // enrich with author info
-        List<Map<String, Object>> records = p.getRecords().stream().map(this::enrichArticle).collect(Collectors.toList());
+        List<Map<String, Object>> records = p.getRecords().stream().map(article -> enrichArticle(article, null)).collect(Collectors.toList());
         Map<String, Object> result = new HashMap<>();
         result.put("records", records);
         result.put("total", p.getTotal());
@@ -56,12 +57,16 @@ public class ArticleService {
     }
 
     public Map<String, Object> getById(Long id) {
+        return getById(id, null);
+    }
+
+    public Map<String, Object> getById(Long id, Long currentUserId) {
         BlogArticle article = articleMapper.selectById(id);
         if (article == null) throw new BizException("文章不存在");
         // increment view count
         article.setViewCount(article.getViewCount() == null ? 1 : article.getViewCount() + 1);
         articleMapper.updateById(article);
-        Map<String, Object> result = enrichArticle(article);
+        Map<String, Object> result = enrichArticle(article, currentUserId);
         // get tags
         List<BlogArticleTag> tags = articleTagMapper.selectList(
                 new LambdaQueryWrapper<BlogArticleTag>().eq(BlogArticleTag::getArticleId, id));
@@ -131,7 +136,7 @@ public class ArticleService {
         }
     }
 
-    private Map<String, Object> enrichArticle(BlogArticle article) {
+    private Map<String, Object> enrichArticle(BlogArticle article, Long currentUserId) {
         Map<String, Object> map = new HashMap<>();
         map.put("id", article.getId());
         map.put("title", article.getTitle());
@@ -140,6 +145,10 @@ public class ArticleService {
         map.put("coverImage", article.getCoverImage());
         map.put("status", article.getStatus());
         map.put("viewCount", article.getViewCount());
+        map.put("favoriteCount", favoriteService.getFavoriteCount(article.getId()));
+        if (currentUserId != null) {
+            map.put("favored", favoriteService.isFavored(article.getId(), currentUserId));
+        }
         map.put("categoryId", article.getCategoryId());
         map.put("authorId", article.getAuthorId());
         map.put("createdAt", article.getCreatedAt());
