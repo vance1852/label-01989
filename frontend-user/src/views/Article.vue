@@ -17,7 +17,19 @@
           <div class="meta-sub">
             <span><CalendarOutlined /> {{ formatDate(article.createdAt) }}</span>
             <span><EyeOutlined /> {{ article.viewCount }} 阅读</span>
+            <span><StarOutlined /> {{ article.favoriteCount || 0 }} 收藏</span>
           </div>
+        </div>
+        <div class="article-actions">
+          <a-button
+            v-if="userStore.isLoggedIn"
+            :type="isFavorited ? 'primary' : 'default'"
+            :icon="isFavorited ? h(StarFilled) : h(StarOutlined)"
+            @click="toggleFavorite"
+            :loading="favoriteLoading"
+          >
+            {{ isFavorited ? '已收藏' : '收藏' }}
+          </a-button>
         </div>
         <div class="article-owner-actions" v-if="isOwner">
           <a-button type="link" @click="$router.push(`/write/${article.id}`)">
@@ -87,12 +99,12 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, h } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getArticle, getComments, postComment, deleteArticle, deleteComment } from '../api'
+import { getArticle, getComments, postComment, deleteArticle, deleteComment, favoriteArticle, unfavoriteArticle, checkFavorite } from '../api'
 import { useUserStore } from '../store/user'
 import { message } from 'ant-design-vue'
-import { CalendarOutlined, EyeOutlined, MessageOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons-vue'
+import { CalendarOutlined, EyeOutlined, MessageOutlined, EditOutlined, DeleteOutlined, StarOutlined, StarFilled } from '@ant-design/icons-vue'
 import dayjs from 'dayjs'
 import MarkdownIt from 'markdown-it'
 import hljs from 'highlight.js'
@@ -119,6 +131,8 @@ const comments = ref([])
 const commentTotal = ref(0)
 const commentText = ref('')
 const submitting = ref(false)
+const isFavorited = ref(false)
+const favoriteLoading = ref(false)
 
 const isOwner = computed(() => {
   return userStore.user && article.value && userStore.user.id === article.value.authorId
@@ -132,6 +146,44 @@ const renderedContent = computed(() => {
 const fetchArticle = async () => {
   const res = await getArticle(route.params.id)
   article.value = res.data
+  // 检查收藏状态
+  if (userStore.isLoggedIn) {
+    checkFavoriteStatus()
+  }
+}
+
+const checkFavoriteStatus = async () => {
+  try {
+    const res = await checkFavorite(route.params.id)
+    isFavorited.value = res.data
+  } catch (e) {
+    // 忽略错误
+  }
+}
+
+const toggleFavorite = async () => {
+  if (!userStore.isLoggedIn) {
+    message.warning('请先登录')
+    return
+  }
+  favoriteLoading.value = true
+  try {
+    if (isFavorited.value) {
+      await unfavoriteArticle(article.value.id)
+      message.success('取消收藏成功')
+      isFavorited.value = false
+      article.value.favoriteCount = Math.max(0, (article.value.favoriteCount || 0) - 1)
+    } else {
+      await favoriteArticle(article.value.id)
+      message.success('收藏成功')
+      isFavorited.value = true
+      article.value.favoriteCount = (article.value.favoriteCount || 0) + 1
+    }
+  } catch (e) {
+    // 错误已在拦截器中处理
+  } finally {
+    favoriteLoading.value = false
+  }
 }
 
 const fetchComments = async () => {
@@ -200,6 +252,11 @@ onMounted(() => { fetchArticle(); fetchComments() })
   display: flex;
   gap: 4px;
   margin-left: auto;
+}
+.article-actions {
+  display: flex;
+  gap: 8px;
+  margin-right: 12px;
 }
 .author { font-weight: 600; font-size: 14px; color: #1e293b; }
 .meta-sub {

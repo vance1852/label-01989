@@ -140,6 +140,7 @@ public class ArticleService {
         map.put("coverImage", article.getCoverImage());
         map.put("status", article.getStatus());
         map.put("viewCount", article.getViewCount());
+        map.put("favoriteCount", article.getFavoriteCount());
         map.put("categoryId", article.getCategoryId());
         map.put("authorId", article.getAuthorId());
         map.put("createdAt", article.getCreatedAt());

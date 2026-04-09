@@ -298,4 +298,17 @@ export const postComment = data => api.post('/comment', data)
 /** 删除评论 - REST 桥接（需要权限校验） */
 export const deleteComment = id => api.delete(`/comment/${id}`)
 
+// ========== 收藏（REST API）==========
+
+/** 收藏文章 */
+export const favoriteArticle = articleId => api.post(`/favorite/${articleId}`)
+/** 取消收藏文章 */
+export const unfavoriteArticle = articleId => api.delete(`/favorite/${articleId}`)
+/** 检查是否已收藏 */
+export const checkFavorite = articleId => api.get(`/favorite/${articleId}/check`)
+/** 获取文章收藏数 */
+export const getFavoriteCount = articleId => api.get(`/favorite/${articleId}/count`)
+/** 获取我的收藏列表 */
+export const getMyFavorites = (page = 1, size = 10) => api.get('/favorite/my', { params: { page, size } })
+
 export default api
