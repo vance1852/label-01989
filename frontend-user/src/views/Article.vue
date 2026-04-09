@@ -17,6 +17,10 @@
           <div class="meta-sub">
             <span><CalendarOutlined /> {{ formatDate(article.createdAt) }}</span>
             <span><EyeOutlined /> {{ article.viewCount }} 阅读</span>
+            <span @click="toggleFavorite" class="favorite-badge" :class="{ active: favorited, loggedIn: userStore.isLoggedIn }">
+              <component :is="favorited ? StarFilled : StarOutlined" />
+              {{ favoriteCount }} 收藏
+            </span>
           </div>
         </div>
         <div class="article-owner-actions" v-if="isOwner">
@@ -89,10 +93,10 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getArticle, getComments, postComment, deleteArticle, deleteComment } from '../api'
+import { getArticle, getComments, postComment, deleteArticle, deleteComment, favoriteArticle, unfavoriteArticle, getFavoriteStatus } from '../api'
 import { useUserStore } from '../store/user'
 import { message } from 'ant-design-vue'
-import { CalendarOutlined, EyeOutlined, MessageOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons-vue'
+import { CalendarOutlined, EyeOutlined, MessageOutlined, EditOutlined, DeleteOutlined, StarOutlined, StarFilled } from '@ant-design/icons-vue'
 import dayjs from 'dayjs'
 import MarkdownIt from 'markdown-it'
 import hljs from 'highlight.js'
@@ -119,6 +123,8 @@ const comments = ref([])
 const commentTotal = ref(0)
 const commentText = ref('')
 const submitting = ref(false)
+const favorited = ref(false)
+const favoriteCount = ref(0)
 
 const isOwner = computed(() => {
   return userStore.user && article.value && userStore.user.id === article.value.authorId
@@ -132,6 +138,32 @@ const renderedContent = computed(() => {
 const fetchArticle = async () => {
   const res = await getArticle(route.params.id)
   article.value = res.data
+  favoriteCount.value = res.data.favoriteCount || 0
+  
+  if (userStore.isLoggedIn) {
+    const statusRes = await getFavoriteStatus(route.params.id)
+    favorited.value = statusRes.data
+  }
+}
+
+const toggleFavorite = async () => {
+  if (!userStore.isLoggedIn) {
+    message.warning('请先登录')
+    router.push('/login')
+    return
+  }
+  
+  if (favorited.value) {
+    await unfavoriteArticle(route.params.id)
+    favorited.value = false
+    favoriteCount.value--
+    message.success('已取消收藏')
+  } else {
+    await favoriteArticle(route.params.id)
+    favorited.value = true
+    favoriteCount.value++
+    message.success('收藏成功')
+  }
 }
 
 const fetchComments = async () => {
@@ -397,6 +429,29 @@ onMounted(() => { fetchArticle(); fetchComments() })
   .hljs-link { color: #56b6c2; text-decoration: underline; }
   .hljs-emphasis { font-style: italic; }
   .hljs-strong { font-weight: bold; }
+}
+
+.favorite-badge {
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  
+  &.loggedIn:hover {
+    background: #f1f5f9;
+    color: #4f46e5;
+  }
+  
+  &.active {
+    color: #f59e0b;
+  }
+  
+  &:not(.loggedIn) {
+    cursor: not-allowed;
+  }
 }
 
 // Comments

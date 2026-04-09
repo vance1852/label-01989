@@ -18,6 +18,7 @@ public class BlogArticle {
     /** 0=draft, 1=published */
     private Integer status;
     private Integer viewCount;
+    private Integer favoriteCount;
     @TableField(fill = FieldFill.INSERT)
     private LocalDateTime createdAt;
     @TableField(fill = FieldFill.INSERT_UPDATE)

@@ -1,0 +1,109 @@
+/* Currently only light theme — no dark mode support yet.
+   Colors are hardcoded throughout. The task is to add dark mode
+   using CSS variables and a centralized theme config. */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: #ffffff;
+  color: #333333;
+  line-height: 1.6;
+}
+
+a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.navbar {
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.navbar-brand {
+  font-size: 20px;
+  font-weight: bold;
+  color: #111827;
+}
+
+.navbar-links a {
+  margin-left: 16px;
+  color: #4b5563;
+}
+
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.post-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.post-card h2 {
+  color: #111827;
+  margin-bottom: 8px;
+}
+
+.post-card .meta {
+  color: #6b7280;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.post-card .excerpt {
+  color: #4b5563;
+}
+
+.post-detail {
+  background-color: #ffffff;
+  padding: 32px;
+}
+
+.post-detail h1 {
+  color: #111827;
+  margin-bottom: 8px;
+}
+
+.post-detail .meta {
+  color: #6b7280;
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+.post-detail .content {
+  color: #374151;
+  line-height: 1.8;
+}
+
+.about-page {
+  background-color: #f9fafb;
+  padding: 32px;
+  border-radius: 8px;
+}
+
+.about-page h1 {
+  color: #111827;
+}
+
+.about-page p {
+  color: #4b5563;
+}

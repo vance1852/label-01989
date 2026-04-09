@@ -1,14 +1,21 @@
 <template>
-  <a-config-provider :locale="zhCN">
-    <router-view />
-  </a-config-provider>
+  <div>
+    <nav class="navbar">
+      <router-link to="/" class="navbar-brand">My Blog</router-link>
+      <div class="navbar-links">
+        <router-link to="/">Home</router-link>
+        <router-link to="/about">About</router-link>
+        <!-- No theme toggle button exists yet -->
+      </div>
+    </nav>
+    <div class="container">
+      <router-view />
+    </div>
+  </div>
 </template>
 
-<script setup>
-import { onMounted } from 'vue'
-import zhCN from 'ant-design-vue/es/locale/zh_CN'
-import { useUserStore } from './store/user'
-
-const userStore = useUserStore()
-onMounted(() => { if (userStore.isLoggedIn) userStore.fetchUser() })
+<script>
+export default {
+  name: 'App',
+};
 </script>

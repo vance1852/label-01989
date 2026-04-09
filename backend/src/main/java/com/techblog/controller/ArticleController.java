@@ -4,10 +4,13 @@ import com.techblog.config.OpLog;
 import com.techblog.dto.ArticleRequest;
 import com.techblog.dto.R;
 import com.techblog.service.ArticleService;
+import com.techblog.service.FavoriteService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/article")
@@ -15,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 public class ArticleController {
 
     private final ArticleService articleService;
+    private final FavoriteService favoriteService;
 
     @GetMapping("/list")
     public R<?> list(@RequestParam(defaultValue = "1") int page,
@@ -27,8 +31,11 @@ public class ArticleController {
     }
 
     @GetMapping("/{id}")
-    public R<?> getById(@PathVariable Long id) {
-        return R.ok(articleService.getById(id));
+    public R<?> getById(@PathVariable Long id, HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        Map<String, Object> result = articleService.getById(id);
+        result.put("isFavorited", favoriteService.isFavorited(id, userId));
+        return R.ok(result);
     }
 
     @OpLog("创建文章")

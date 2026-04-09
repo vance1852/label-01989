@@ -1,33 +1,24 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router';
+import Home from '../views/Home.vue';
+import Article from '../views/Article.vue';
+import Login from '../views/Login.vue';
+import Register from '../views/Register.vue';
+import Write from '../views/Write.vue';
+import MyArticles from '../views/MyArticles.vue';
+import MyFavorites from '../views/MyFavorites.vue';
 
 const routes = [
-  {
-    path: '/',
-    component: () => import('../views/Layout.vue'),
-    children: [
-      { path: '', name: 'Home', component: () => import('../views/Home.vue') },
-      { path: 'login', name: 'Login', component: () => import('../views/Login.vue') },
-      { path: 'register', name: 'Register', component: () => import('../views/Register.vue') },
-      { path: 'article/:id', name: 'Article', component: () => import('../views/Article.vue') },
-      { path: 'write', name: 'Write', component: () => import('../views/Write.vue'), meta: { auth: true } },
-      { path: 'write/:id', name: 'Edit', component: () => import('../views/Write.vue'), meta: { auth: true } },
-      { path: 'my-articles', name: 'MyArticles', component: () => import('../views/MyArticles.vue'), meta: { auth: true } }
-    ]
-  }
-]
+  { path: '/', component: Home },
+  { path: '/article/:id', component: Article },
+  { path: '/login', component: Login },
+  { path: '/register', component: Register },
+  { path: '/write', component: Write },
+  { path: '/write/:id', component: Write },
+  { path: '/my-articles', component: MyArticles },
+  { path: '/my-favorites', component: MyFavorites },
+];
 
-const router = createRouter({
+export default createRouter({
   history: createWebHistory(),
-  routes
-})
-
-router.beforeEach((to, _from, next) => {
-  const token = localStorage.getItem('blog_token')
-  if (to.meta.auth && !token) {
-    next('/login')
-  } else {
-    next()
-  }
-})
-
-export default router
+  routes,
+});
