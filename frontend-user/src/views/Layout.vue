@@ -12,6 +12,7 @@
           <template v-if="userStore.isLoggedIn">
             <router-link to="/write" class="nav-btn write-btn">✏️ 写文章</router-link>
             <router-link to="/my-articles" class="nav-item">我的文章</router-link>
+            <router-link to="/favorites" class="nav-item">我的收藏</router-link>
             <div class="user-badge">
               <a-avatar :size="30" :src="userStore.user?.avatar" style="background: #4f46e5">
                 {{ (userStore.user?.nickname || 'U')[0] }}

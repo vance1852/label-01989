@@ -27,8 +27,9 @@ public class ArticleController {
     }
 
     @GetMapping("/{id}")
-    public R<?> getById(@PathVariable Long id) {
-        return R.ok(articleService.getById(id));
+    public R<?> getById(@PathVariable Long id, HttpServletRequest request) {
+        Long userId = (Long) request.getAttribute("userId");
+        return R.ok(articleService.getById(id, userId));
     }
 
     @OpLog("创建文章")

@@ -73,6 +73,18 @@ CREATE INDEX IF NOT EXISTS idx_comment_article ON blog_comment(article_id);
 CREATE INDEX IF NOT EXISTS idx_article_tag_article ON blog_article_tag(article_id);
 CREATE INDEX IF NOT EXISTS idx_article_tag_tag ON blog_article_tag(tag_id);
 
+CREATE TABLE IF NOT EXISTS blog_favorite (
+    id BIGSERIAL PRIMARY KEY,
+    article_id BIGINT NOT NULL REFERENCES blog_article(id),
+    user_id BIGINT NOT NULL REFERENCES sys_user(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(article_id, user_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_favorite_article ON blog_favorite(article_id);
+CREATE INDEX IF NOT EXISTS idx_favorite_user ON blog_favorite(user_id);
+CREATE INDEX IF NOT EXISTS idx_favorite_created ON blog_favorite(created_at DESC);
+
 -- =============================================
 -- SEED DATA
 -- =============================================

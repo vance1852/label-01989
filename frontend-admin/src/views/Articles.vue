@@ -45,6 +45,7 @@ const columns = [
   { title: '标题', dataIndex: 'title', key: 'title', ellipsis: true },
   { title: '作者', dataIndex: 'authorName', key: 'authorName', width: 100 },
   { title: '浏览', dataIndex: 'viewCount', key: 'viewCount', width: 70 },
+  { title: '收藏', dataIndex: 'favoriteCount', key: 'favoriteCount', width: 70 },
   { title: '状态', key: 'status', width: 80 },
   { title: '创建时间', key: 'createdAt', width: 160 },
   { title: '操作', key: 'action', width: 140, fixed: 'right' }
