@@ -66,12 +66,27 @@ CREATE TABLE IF NOT EXISTS operation_log (
 );
 
 -- Indexes
+-- Article Favorite Table
+CREATE TABLE IF NOT EXISTS blog_article_favorite (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES sys_user(id),
+    article_id BIGINT NOT NULL REFERENCES blog_article(id),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(user_id, article_id)
+);
+
+-- Add favorite_count column to blog_article
+ALTER TABLE blog_article ADD COLUMN IF NOT EXISTS favorite_count INT DEFAULT 0;
+
+-- Indexes
 CREATE INDEX IF NOT EXISTS idx_article_author ON blog_article(author_id);
 CREATE INDEX IF NOT EXISTS idx_article_category ON blog_article(category_id);
 CREATE INDEX IF NOT EXISTS idx_article_status ON blog_article(status);
 CREATE INDEX IF NOT EXISTS idx_comment_article ON blog_comment(article_id);
 CREATE INDEX IF NOT EXISTS idx_article_tag_article ON blog_article_tag(article_id);
 CREATE INDEX IF NOT EXISTS idx_article_tag_tag ON blog_article_tag(tag_id);
+CREATE INDEX IF NOT EXISTS idx_favorite_user ON blog_article_favorite(user_id);
+CREATE INDEX IF NOT EXISTS idx_favorite_article ON blog_article_favorite(article_id);
 
 -- =============================================
 -- SEED DATA

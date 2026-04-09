@@ -11,7 +11,8 @@ const routes = [
       { path: 'article/:id', name: 'Article', component: () => import('../views/Article.vue') },
       { path: 'write', name: 'Write', component: () => import('../views/Write.vue'), meta: { auth: true } },
       { path: 'write/:id', name: 'Edit', component: () => import('../views/Write.vue'), meta: { auth: true } },
-      { path: 'my-articles', name: 'MyArticles', component: () => import('../views/MyArticles.vue'), meta: { auth: true } }
+      { path: 'my-articles', name: 'MyArticles', component: () => import('../views/MyArticles.vue'), meta: { auth: true } },
+      { path: 'my-favorites', name: 'MyFavorites', component: () => import('../views/MyFavorites.vue'), meta: { auth: true } }
     ]
   }
 ]
